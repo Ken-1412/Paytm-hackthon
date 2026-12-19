@@ -1,0 +1,13 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.test-*/
+run_*/
+*.sqlite*
+*.log
+web/dist/
+*.joblib
+

@@ -1,0 +1,29 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm ci && powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1",
+    "build": "tsc --noEmit && vite build web",
+    "demo": ".venv\\Scripts\\python.exe -m uvicorn api.main:app --port 8040 --no-access-log",
+    "test": ".venv\\Scripts\\python.exe -m pytest -q",
+    "reset:demo": ".venv\\Scripts\\python.exe reset.py"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@omnidim-ai/client": "^0.1.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "dejavu-fonts-ttf": "2.37.3",
+    "openapi-typescript": "^7.13.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1"
+  }
+}

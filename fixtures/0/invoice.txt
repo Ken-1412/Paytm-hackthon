@@ -1,0 +1,12 @@
+SAMPLE   /   Alpine Demo University
+Gebührenbescheid
+Matrikelnummer: 03124567
+Name: Aanya Rao
+Institution: ALP
+Semester: 27S
+Studiengebühr: EUR 5.900,00
+Semesterbeitrag: EUR 100,00
+Gesamtbetrag: EUR 6.000,00
+Due date: 15 March 2027SAMPLE   /   Alpine Demo University
+Empfängerkennung: ALP-DEMO-4412
+Verwendungszweck: 27S 03124567 Rao, Aanya

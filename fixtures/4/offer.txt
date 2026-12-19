@@ -1,0 +1,7 @@
+SAMPLE   /   Neckar Demo University
+Admission offer
+Name: Aanya Rao
+Student ID: 03124567
+Institution: NEK
+Term: 27S
+Tuition: EUR 5,900.00

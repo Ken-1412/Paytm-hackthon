@@ -1,0 +1,7 @@
+SAMPLE   /   Neckar Demo University
+Loan sanction
+Student ID: 03124567
+Institution: NEK
+Term: 27S
+Lender: Demo Education Finance
+Sanction code: LOAN-DEMO-72

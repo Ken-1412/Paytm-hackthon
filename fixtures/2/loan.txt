@@ -1,0 +1,7 @@
+SAMPLE   /   Alpine Demo University
+Loan sanction
+Student ID: 03124567
+Institution: ALP
+Term: 27S
+Lender: Demo Education Finance
+Sanction code: LOAN-DEMO-72
