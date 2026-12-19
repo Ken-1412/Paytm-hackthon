@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: paytm-passport
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: VOICE_ENABLED
+        value: "false"
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

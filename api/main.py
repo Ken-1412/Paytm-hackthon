@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import re
 import secrets
 import sqlite3
@@ -55,12 +56,13 @@ async def lifespan(app):
 
 app = FastAPI(docs_url=None, redoc_url=None, lifespan=lifespan)
 api = APIRouter(prefix="/api/v1")
-db = "demo.sqlite"
+db = os.getenv("DATABASE_PATH", "demo.sqlite")
 artifact = Path("local.joblib")
 models = joblib.load(artifact) if artifact.exists() else None
 
 
 def migrate():
+    Path(db).parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(db) as con:
         con.executescript(Path("migrations/001.sql").read_text())
         con.executescript(Path("migrations/002.sql").read_text())
@@ -101,13 +103,38 @@ async def error(req, e):
     )
 
 
+def allowed_hosts():
+    hosts = {"localhost", "127.0.0.1", "testserver"}
+    for raw in (
+        os.getenv("ALLOWED_HOSTS", ""),
+        os.getenv("RENDER_EXTERNAL_HOSTNAME", ""),
+    ):
+        hosts.update(h.strip().lower() for h in raw.split(",") if h.strip())
+    return hosts
+
+
+def allowed_origins(req: Request):
+    origins = {str(req.base_url).rstrip("/")}
+    for raw in (
+        os.getenv("PUBLIC_ORIGIN", ""),
+        os.getenv("RENDER_EXTERNAL_URL", ""),
+    ):
+        origins.update(o.strip().rstrip("/") for o in raw.split(",") if o.strip())
+    return origins
+
+
 @app.middleware("http")
 async def local(req, call):
-    if req.url.hostname not in ("localhost", "127.0.0.1", "testserver") or (
-        req.method != "GET"
-        and req.headers.get("origin") != str(req.base_url).rstrip("/")
+    is_health = req.method == "GET" and req.url.path == "/api/v1/health"
+    host = (req.url.hostname or "").lower()
+    if not is_health and (
+        host not in allowed_hosts()
+        or (
+            req.method != "GET"
+            and req.headers.get("origin") not in allowed_origins(req)
+        )
     ):
-        return await error(req, HTTPException(403, "Use the local demo."))
+        return await error(req, HTTPException(403, "Origin or host not allowed."))
     if int(req.headers.get("content-length", 0)) > 5242880 + 16384:
         return await error(req, HTTPException(413, "Maximum 5 MiB."))
     res = await call(req)
@@ -130,8 +157,18 @@ def session(request: Request, response: Response):
             check(request.url.path.endswith("/catalog"), 404, "Open the demo again.")
             token = secrets.token_urlsafe()
             owner = digest(token)
+            secure_cookie = (
+                os.getenv("SECURE_COOKIES", "").lower() == "true"
+                or os.getenv("RENDER_EXTERNAL_URL", "").startswith("https://")
+                or request.url.scheme == "https"
+            )
             response.set_cookie(
-                "passport", token, httponly=True, samesite="strict", max_age=86400
+                "passport",
+                token,
+                httponly=True,
+                samesite="strict",
+                secure=secure_cookie,
+                max_age=86400,
             )
             con.execute(
                 "INSERT INTO sessions VALUES(?,?,?)", (owner, time.time() + 86400, "[]")
